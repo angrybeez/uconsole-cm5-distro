@@ -1,0 +1,11 @@
+*.img
+*.img.xz
+*.img.zst
+*.deb
+*.iso
+*.sha
+*.sha256
+output/
+cache/
+.tmp/
+*.log
