@@ -46,7 +46,7 @@ Artifacts land in `armbian-build/output/images/` (`.img.xz` + `.sha` + `.txt`).
 3. **`kernel_config_modifying_hashes` is required** — a `custom_kernel_config` hook that only edits `.config` is invisible to Armbian's cache, so it silently reuses a stale (broken) kernel.
 4. **Iterating on the panel driver / DTS** — Armbian treats injected files as "not part of the artifact version." After editing `panel-cwu50.c` or the `.dts`, force a rebuild with `CLEAN_LEVEL="make-kernel,debs"` (or `sudo rm -rf cache/sources/linux-kernel-worktree output/debs/linux-*.deb`).
 
-## Flashing to NVMe (keeps the eMMC intact)
+## Flashing to NVMe (⚠️ reformats the eMMC)
 
 You can't just `dd` the NVMe and boot it on the uConsole — the bootloader has to be installed by Armbian's tooling:
 
@@ -54,4 +54,4 @@ You can't just `dd` the NVMe and boot it on the uConsole — the bootloader has 
 2. Run `sudo armbian-config` and use its **Install / Boot from NVMe** flow to install the running system to the NVMe (this also updates the bootloader).
 3. Reboot and select the NVMe.
 
-The eMMC stays intact and shows up as storage (`/emmc_storage`).
+⚠️ This repartitions the **eMMC** (it becomes the boot + storage volume), wiping its previous contents — back up anything you need off it first.
