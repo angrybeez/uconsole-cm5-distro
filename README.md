@@ -1,4 +1,4 @@
-# uConsole CM5 Distro Overlays
+# uConsole CM5 Armbian Overlays
 
 Shared build configs, kernel/device-tree overlays, and desktop tweaks for the Radxa CM5 in a ClockworkPi uConsole.
 
