@@ -1,4 +1,4 @@
-function post_family_config__pin_uconsole_72() {
+function post_family_config__900_pin_uconsole_72() {
     display_alert "uConsole CM5" "Overriding rockchip64-edge 7.3 -> clean linux-7.2.y" "info"
     export KERNEL_MAJOR_MINOR="7.2"
     export KERNELBRANCH="branch:linux-7.2.y"
@@ -8,13 +8,7 @@ function post_family_config__pin_uconsole_72() {
     export KERNEL_DRIVERS_SKIP=(driver_rtw88 driver_rtw89 driver_rtl8811_rtl8821 driver_rtl8189fs driver_rtl8189es driver_rtl88x2bu driver_rtl88x2cs driver_rtl8822cs_bt driver_uwe5622 driver_aic8800)
 }
 
-# Also guard right before python patching runs so EXTRA_PATCH_FILES_FIRST / PATCH_DIRS_TO_APPLY cannot slip 7.3 patches in
-function kernel_main_patching__skip_broken_rockchip_queue() {
-    export KERNELPATCHDIR="archive/uconsole-empty"
-    export APPLY_PATCHES="no"
-}
-
-function post_patch_kernel_tree__inject_uconsole_files() {
+function kernel_post_patching__inject_uconsole_files() {
     display_alert "uConsole CM5" "Injecting tdeval panel-cwu50.c and rk3588s-radxa-cm5-uconsole.dts" "info"
 
     cp -f "${SRC}/userpatches/overlay/panel-cwu50.c" drivers/gpu/drm/panel/panel-cwu50.c
@@ -43,6 +37,19 @@ KCONF
 }
 
 function custom_kernel_config__uconsole_drivers() {
+    # Announce config changes for kernel artifact hashing (must run even when .config is absent).
+    kernel_config_modifying_hashes+=("CONFIG_DRM_PANEL_CLOCKWORKPI_CWU50=m")
+    kernel_config_modifying_hashes+=("CONFIG_DRM_PANTHOR=m")
+    kernel_config_modifying_hashes+=("CONFIG_I2C_GPIO=y")
+    kernel_config_modifying_hashes+=("CONFIG_MFD_AXP20X=y")
+    kernel_config_modifying_hashes+=("CONFIG_MFD_AXP20X_I2C=y")
+    kernel_config_modifying_hashes+=("CONFIG_CHARGER_AXP20X=m")
+    kernel_config_modifying_hashes+=("CONFIG_BATTERY_AXP20X=m")
+    kernel_config_modifying_hashes+=("CONFIG_AXP20X_POWER=m")
+    kernel_config_modifying_hashes+=("CONFIG_AXP20X_ADC=m")
+    kernel_config_modifying_hashes+=("CONFIG_INPUT_AXP20X_PEK=m")
+    kernel_config_modifying_hashes+=("CONFIG_REGULATOR_AXP20X=m")
+
     if [ -f .config ]; then
         display_alert "uConsole CM5" "Enabling CWU50 panel, Panthor, and AXP20x kernel options" "info"
         ./scripts/config --module CONFIG_DRM_PANEL_CLOCKWORKPI_CWU50
