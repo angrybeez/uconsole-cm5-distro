@@ -13,6 +13,24 @@ function kernel_post_patching__inject_uconsole_files() {
 
     cp -f "${SRC}/userpatches/overlay/panel-cwu50.c" drivers/gpu/drm/panel/panel-cwu50.c
     cp -f "${SRC}/userpatches/overlay/rk3588s-radxa-cm5-uconsole.dts" arch/arm64/boot/dts/rockchip/rk3588s-radxa-cm5-uconsole.dts
+    cp -f "${SRC}/userpatches/overlay/ocp8178_bl.c" drivers/video/backlight/ocp8178_bl.c
+
+    if ! grep -q "BACKLIGHT_OCP8178" drivers/video/backlight/Kconfig; then
+        cat >> drivers/video/backlight/Kconfig << 'KCONF'
+
+config BACKLIGHT_OCP8178
+	tristate "OCP8178 Backlight Driver"
+	depends on GPIOLIB && OF
+	help
+	  Say Y to enable the backlight driver for the OCP8178 LED driver
+	  used on the ClockworkPi uConsole. Brightness is set over a
+	  single-wire GPIO protocol.
+KCONF
+    fi
+
+    if ! grep -q "ocp8178_bl.o" drivers/video/backlight/Makefile; then
+        echo 'obj-$(CONFIG_BACKLIGHT_OCP8178) += ocp8178_bl.o' >> drivers/video/backlight/Makefile
+    fi
 
     if ! grep -q "DRM_PANEL_CLOCKWORKPI_CWU50" drivers/gpu/drm/panel/Kconfig; then
         cat >> drivers/gpu/drm/panel/Kconfig << 'KCONF'
@@ -49,6 +67,7 @@ function custom_kernel_config__uconsole_drivers() {
     kernel_config_modifying_hashes+=("CONFIG_AXP20X_ADC=m")
     kernel_config_modifying_hashes+=("CONFIG_INPUT_AXP20X_PEK=m")
     kernel_config_modifying_hashes+=("CONFIG_REGULATOR_AXP20X=m")
+    kernel_config_modifying_hashes+=("CONFIG_BACKLIGHT_OCP8178=m")
 
     if [ -f .config ]; then
         display_alert "uConsole CM5" "Enabling CWU50 panel, Panthor, and AXP20x kernel options" "info"
@@ -63,5 +82,6 @@ function custom_kernel_config__uconsole_drivers() {
         ./scripts/config --module CONFIG_AXP20X_ADC
         ./scripts/config --module CONFIG_INPUT_AXP20X_PEK
         ./scripts/config --module CONFIG_REGULATOR_AXP20X
+        ./scripts/config --module CONFIG_BACKLIGHT_OCP8178
     fi
 }

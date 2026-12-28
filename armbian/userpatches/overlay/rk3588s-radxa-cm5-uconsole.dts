@@ -205,12 +205,12 @@
 		charge-full-design-microamp-hours = <6700000>;
 	};
 
-	/* Backlight: simple GPIO on/off for bringup.
-	 * TODO: port ocp8178 driver for 8-step brightness. */
+	/* Backlight: OCP8178 1-wire LED driver. Brightness is set over a
+	 * bit-banged single-wire protocol on GPIO1_B1 (BCM9/PIN_21). */
 	backlight: backlight {
-		compatible = "gpio-backlight";
-		gpios = <&gpio1 RK_PB1 GPIO_ACTIVE_HIGH>;
-		default-on;
+		compatible = "ocp8178-backlight";
+		backlight-control-gpios = <&gpio1 RK_PB1 GPIO_ACTIVE_HIGH>;
+		default-brightness = <5>;
 		pinctrl-names = "default";
 		pinctrl-0 = <&uc_backlight_pin>;
 	};
