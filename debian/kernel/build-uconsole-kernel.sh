@@ -74,6 +74,7 @@ CONFIG_INPUT_AXP20X_PEK=y
 # ---- Backlight ----
 CONFIG_BACKLIGHT_CLASS_DEVICE=y
 CONFIG_BACKLIGHT_GPIO=y
+CONFIG_BACKLIGHT_OCP8178=y
 # ---- Serial console (UART4 m2 @ 1.5 Mbps) ----
 CONFIG_SERIAL_8250=y
 CONFIG_SERIAL_8250_CONSOLE=y
@@ -114,6 +115,9 @@ test -f arch/arm64/boot/dts/rockchip/rk3588s-radxa-cm5-uconsole.dts || { echo "M
 grep -q CWU50 drivers/gpu/drm/panel/Kconfig   || { echo "MISSING Kconfig entry"; exit 1; }
 grep -q cwu50 drivers/gpu/drm/panel/Makefile  || { echo "MISSING Makefile entry"; exit 1; }
 grep -q uconsole arch/arm64/boot/dts/rockchip/Makefile || { echo "MISSING dtb Makefile entry"; exit 1; }
+test -f drivers/video/backlight/ocp8178_bl.c || { echo "MISSING ocp8178_bl.c"; exit 1; }
+grep -q OCP8178 drivers/video/backlight/Kconfig || { echo "MISSING OCP8178 Kconfig entry"; exit 1; }
+grep -q ocp8178_bl drivers/video/backlight/Makefile || { echo "MISSING OCP8178 Makefile entry"; exit 1; }
 echo "   all present."
 
 echo "== Config =="
